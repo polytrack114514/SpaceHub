@@ -5218,6 +5218,9 @@ if (typeof supabase === 'undefined') {
                 <button class="tab" data-tab="launches">
                     <span class="icon">🚀</span>火箭发射
                 </button>
+                <button class="tab" data-tab="calendar">
+                    <span class="icon">📅</span>2027 日历
+                </button>
                 <button class="tab" data-tab="ai">
                     <span class="icon">🤖</span>AI助手
                 </button>
@@ -5284,7 +5287,6 @@ if (typeof supabase === 'undefined') {
                 <button class="sd-tab" onclick="switchSDTab('fleet', this)">🛰️ 卫星编队</button>
                 <button class="sd-tab" onclick="switchSDTab('orbital', this)">🛰️ 在轨物体</button>
                 <button class="sd-tab" onclick="switchSDTab('sentry', this)">💥 撞击风险</button>
-                <button class="sd-tab" onclick="switchSDTab('calendar', this)">📅 2027 日历</button>
             </div>
             <div class="space-data-body space-data-body-inline">
                 <div class="sd-panel active" id="sdPanel-iss">
@@ -5369,14 +5371,18 @@ if (typeof supabase === 'undefined') {
                     <div class="sd-trust" id="sdTrust-sentry"></div>
                     <div class="sentry-panel" id="sentryPanel">点击加载撞击风险榜...</div>
                 </div>
-                <div class="sd-panel" id="sdPanel-calendar">
-                    <div class="sd-trust" id="sdTrust-calendar"></div>
-                    <div class="cal-wrap" id="calendarPanel">
-                        <div class="cal-loading">📅 正在载入 NASA 2027 科学日历...</div>
-                    </div>
-                </div>
             </div>
             <div class="sd-source-bar" id="sdSourceBar">📡 数据来源：wheretheiss.at 实时卫星定位 API</div>
+        </div>
+        <!-- 2027 科学日历 -->
+        <div class="space-data-tab-container" id="calendarTabContainer" style="display:none;">
+            <div class="space-data-body space-data-body-inline" style="padding:14px;">
+                <div class="sd-trust" id="sdTrust-calendar"></div>
+                <div class="cal-wrap" id="calendarPanel">
+                    <div class="cal-loading">📅 正在载入 NASA 2027 科学日历...</div>
+                </div>
+            </div>
+            <div class="sd-source-bar">📡 数据来源：NASA Science Planning Guide 2027 · 月相由本地天文算法（Meeus）计算</div>
         </div>
         <!-- 官方网页跳转 -->
         <div class="official-embed-container" id="embedTabContainer" style="display:none;">
@@ -5692,7 +5698,7 @@ if (typeof supabase === 'undefined') {
 
 <script src="js/config.js?v=20261108b"></script>
 <script src="js/auth.js?v=20261108b"></script>
-<script src="js/posts.js?v=20261108b"></script>
+<script src="js/posts.js?v=20261206e"></script>
 <script src="js/checkin.js?v=20261108b"></script>
 <script src="js/comments.js?v=20261108b"></script>
 <script src="js/notifications.js?v=20261108b"></script>
@@ -5701,7 +5707,7 @@ if (typeof supabase === 'undefined') {
 <script src="js/admin.js?v=20261108b"></script>
 <script src="js/ai.js?v=20261108b"></script>
 <script src="js/apod.js?v=20261108b"></script>
-<script src="js/spacedata.js?v=20261206d"></script>
+<script src="js/spacedata.js?v=20261206e"></script>
 <script>
 // 全局错误处理：即使 Supabase 失败也要隐藏加载动画
 window.addEventListener('error', function(e) {

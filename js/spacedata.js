@@ -60,8 +60,7 @@ var sdSources = {
     earth:     'NASA EPIC · DSCOVR 卫星 L1 点拍摄',
     sun:       'NASA SDO 太阳动力学观测台 · NOAA SWPC 耀斑数据',
     tiangong:  'howmanypeopleareinspacerightnow.com · 定时同步',
-    orbital:   'ESA Space Environment Report · 公开年度统计',
-    calendar:  'NASA Science Planning Guide 2027 · 月相由本地天文算法（Meeus）计算'
+    orbital:   'ESA Space Environment Report · 公开年度统计'
 };
 var sdCurrentTab = 'iss';
 
@@ -171,7 +170,6 @@ window.switchSDTab = function(tab, btn) {
     else if (tab === 'sun') { loadSunPanel(); }
     else if (tab === 'fleet') { loadSatFleet(); }
     else if (tab === 'orbital') { renderOrbitalPanel(); }
-    else if (tab === 'calendar') { loadCalendarPanel(); }
     else if (tab === 'sentry') { loadSentry(); }
 }
 var issTimer = null;
@@ -1848,13 +1846,11 @@ async function loadCalendarPanel() {
         var resp = await fetch('data/calendar/2027.json?v=' + SD_CAL_VER);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         sdCalData = await resp.json();
-        if (sdCurrentTab !== 'calendar') return;
         var now = new Date();
         sdCalMonth = now.getFullYear() === 2027 ? now.getMonth() + 1 : 1;
         renderCalendarPanel();
         sdTouch('calendar');
     } catch (e) {
-        if (sdCurrentTab !== 'calendar') return;
         panel.innerHTML = '<div style="text-align:center;padding:40px;color:#ff4060;">⚠️ 日历数据加载失败（' +
             escapeHtml(e.message || '未知错误') + '）' +
             '<br><button onclick="loadCalendarPanel()" style="margin-top:12px;padding:8px 20px;background:rgba(91,143,255,0.15);border:1px solid rgba(91,143,255,0.3);color:#5b8fff;border-radius:8px;cursor:pointer;">重试</button></div>';
