@@ -60,7 +60,8 @@ var sdSources = {
     earth:     'NASA EPIC · DSCOVR 卫星 L1 点拍摄',
     sun:       'NASA SDO 太阳动力学观测台 · NOAA SWPC 耀斑数据',
     tiangong:  'howmanypeopleareinspacerightnow.com · 定时同步',
-    orbital:   'ESA Space Environment Report · 公开年度统计'
+    orbital:   'ESA Space Environment Report · 公开年度统计',
+    calendar:  'NASA Science Planning Guide 2027 · 月相由本地天文算法（Meeus）计算'
 };
 var sdCurrentTab = 'iss';
 
@@ -81,7 +82,8 @@ var sdTrustMeta = {
     earth:     { kind: 'live',   label: '实时',      note: 'NASA EPIC，每日更新，通常为前一日影像' },
     sun:       { kind: 'live',   label: '实时',      note: 'SDO 影像约每 15 分钟更新' },
     tiangong:  { kind: 'sync',   label: '定时同步',  note: '每 6 小时同步，失败时保留上次数据' },
-    orbital:   { kind: 'static', label: '静态数据',  note: '年度更新的公开统计，非实时' }
+    orbital:   { kind: 'static', label: '静态数据',  note: '年度更新的公开统计，非实时' },
+    calendar:  { kind: 'mix',    label: '官方内容 + 本地计算', note: '正文与插图译自 NASA 2027 科学规划指南；月相为 Meeus 算法按北京时间推算' }
 };
 var sdTrustColors = { live: '#40ff88', sync: '#00e8ff', calc: '#5b8fff', static: '#8899aa', mix: '#b558ff' };
 var sdFreshAt = {};
@@ -169,6 +171,7 @@ window.switchSDTab = function(tab, btn) {
     else if (tab === 'sun') { loadSunPanel(); }
     else if (tab === 'fleet') { loadSatFleet(); }
     else if (tab === 'orbital') { renderOrbitalPanel(); }
+    else if (tab === 'calendar') { loadCalendarPanel(); }
     else if (tab === 'sentry') { loadSentry(); }
 }
 var issTimer = null;
@@ -1821,6 +1824,146 @@ function updateFleetPositions() {
             var ve = document.getElementById('fleetVel-' + i); if (ve) ve.textContent = s.vel.toFixed(2);
         } catch (e) {}
     });
+}
+
+// ==================== 📅 2027 NASA 科学日历 ====================
+var sdCalData = null;
+var sdCalMonth = 1;
+var SD_PHASE_ICON = { new: '🌑', first: '🌓', full: '🌕', last: '🌗' };
+var SD_CAL_DOW = ['一', '二', '三', '四', '五', '六', '日'];
+
+async function loadCalendarPanel() {
+    var panel = document.getElementById('calendarPanel');
+    if (!panel) return;
+    if (sdCalData) { renderCalendarPanel(); return; }
+    panel.innerHTML = '<div class="cal-loading">📅 正在载入 NASA 2027 科学日历...</div>';
+    try {
+        var resp = await fetch('data/calendar/2027.json');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        sdCalData = await resp.json();
+        if (sdCurrentTab !== 'calendar') return;
+        var now = new Date();
+        sdCalMonth = now.getFullYear() === 2027 ? now.getMonth() + 1 : 1;
+        renderCalendarPanel();
+        sdTouch('calendar');
+    } catch (e) {
+        if (sdCurrentTab !== 'calendar') return;
+        panel.innerHTML = '<div style="text-align:center;padding:40px;color:#ff4060;">⚠️ 日历数据加载失败（' +
+            escapeHtml(e.message || '未知错误') + '）' +
+            '<br><button onclick="loadCalendarPanel()" style="margin-top:12px;padding:8px 20px;background:rgba(91,143,255,0.15);border:1px solid rgba(91,143,255,0.3);color:#5b8fff;border-radius:8px;cursor:pointer;">重试</button></div>';
+    }
+}
+
+window.sdCalSelect = function(m) {
+    sdCalMonth = m;
+    renderCalendarPanel();
+};
+
+function renderCalendarPanel() {
+    var panel = document.getElementById('calendarPanel');
+    if (!panel || !sdCalData) return;
+
+    var mo = null;
+    for (var i = 0; i < sdCalData.months.length; i++) {
+        if (sdCalData.months[i].m === sdCalMonth) mo = sdCalData.months[i];
+    }
+    if (!mo) { mo = sdCalData.months[0]; sdCalMonth = mo.m; }
+
+    // 月份切换条
+    var h = '<div class="cal-month-strip">';
+    sdCalData.months.forEach(function (x) {
+        h += '<button class="cal-chip' + (x.m === mo.m ? ' active' : '') +
+            '" onclick="sdCalSelect(' + x.m + ')">' + escapeHtml(x.zh) + '</button>';
+    });
+    h += '</div>';
+
+    // 主视觉
+    h += '<div class="cal-hero">';
+    h += '<img src="' + mo.image + '" alt="' + escapeHtml(mo.title_zh) + '" loading="lazy" ' +
+        'onerror="this.style.opacity=0.15;">';
+    h += '<div class="cal-hero-cap">';
+    h += '<div class="cal-hero-month">' + escapeHtml(mo.en) + ' 2027</div>';
+    h += '<div class="cal-hero-title">' + escapeHtml(mo.title_zh) + '</div>';
+    h += '<div class="cal-hero-en">' + escapeHtml(mo.title_en) + '</div>';
+    h += '</div></div>';
+
+    h += '<div class="cal-story">' + escapeHtml(mo.summary) + '</div>';
+    h += '<div class="cal-credit">📷 图片来源：' + escapeHtml(mo.credit) +
+        ' · <a href="' + escapeHtml(mo.link) + '" target="_blank" rel="noopener noreferrer">NASA 原文 ↗</a></div>';
+
+    // 月历网格
+    var first = new Date(2027, mo.m - 1, 1);
+    var offset = (first.getDay() + 6) % 7;
+    var days = new Date(2027, mo.m, 0).getDate();
+    var phaseMap = {}, eventMap = {};
+    mo.phases.forEach(function (p) { phaseMap[p.d] = p; });
+    mo.events.forEach(function (e) { (eventMap[e.d] = eventMap[e.d] || []).push(e.t); });
+
+    var now = new Date();
+    var isThisMonth = now.getFullYear() === 2027 && now.getMonth() + 1 === mo.m;
+    var todayNum = isThisMonth ? now.getDate() : -1;
+
+    h += '<div class="cal-grid">';
+    SD_CAL_DOW.forEach(function (d) { h += '<div class="cal-dow">' + d + '</div>'; });
+    for (var b = 0; b < offset; b++) h += '<div class="cal-cell blank"></div>';
+    for (var d = 1; d <= days; d++) {
+        var cls = 'cal-cell';
+        if (phaseMap[d]) cls += ' has-phase';
+        if (eventMap[d]) cls += ' has-event';
+        if (todayNum === d) cls += ' today';
+        h += '<div class="' + cls + '">';
+        h += '<div class="cal-day">' + d + '</div>';
+        if (phaseMap[d]) {
+            h += '<div class="cal-phase" title="' + escapeHtml(phaseMap[d].zh + ' ' + phaseMap[d].time) + '">' +
+                (SD_PHASE_ICON[phaseMap[d].type] || '') + '</div>';
+        }
+        if (eventMap[d]) {
+            h += '<div class="cal-tag" title="' + escapeHtml(eventMap[d].join('、')) + '">' +
+                escapeHtml(eventMap[d][0].slice(0, 7)) + '</div>';
+        }
+        h += '</div>';
+    }
+    var tail = (7 - ((offset + days) % 7)) % 7;
+    for (var t = 0; t < tail; t++) h += '<div class="cal-cell blank"></div>';
+    h += '</div>';
+
+    h += '<div class="cal-legend">' +
+        '<span><i>🌑</i>朔</span><span><i>🌓</i>上弦</span><span><i>🌕</i>望</span><span><i>🌗</i>下弦</span>' +
+        '<span><i style="color:#ffaa00;">■</i>节庆</span><span><i style="color:#40ff88;">■</i>今天</span></div>';
+
+    // 本月月相
+    h += '<div class="cal-section-title">🌙 本月月相（北京时间）</div><div class="cal-list">';
+    mo.phases.forEach(function (p) {
+        h += '<div class="cal-row"><span class="r-date">' + mo.m + ' 月 ' + p.d + ' 日</span>' +
+            '<span>' + (SD_PHASE_ICON[p.type] || '') + ' ' + escapeHtml(p.zh) + '</span>' +
+            '<span class="r-time">' + escapeHtml(p.time) + '</span></div>';
+    });
+    h += '</div>';
+
+    // 本月节庆
+    if (mo.events.length) {
+        h += '<div class="cal-section-title">🎉 本月节庆</div><div class="cal-list">';
+        mo.events.forEach(function (e) {
+            h += '<div class="cal-row"><span class="r-date">' + mo.m + ' 月 ' + e.d + ' 日</span>' +
+                '<span>' + escapeHtml(e.t) + '</span></div>';
+        });
+        h += '</div>';
+    }
+
+    // 本月看点
+    if (mo.extra && mo.extra.length) {
+        h += '<div class="cal-section-title">✨ 本月看点</div>';
+        mo.extra.forEach(function (x) {
+            h += '<div class="cal-extra"><h4>' + escapeHtml(x.t) + '</h4>' +
+                '<p>' + escapeHtml(x.d) + '</p>' +
+                (x.c ? '<div class="x-credit">图片来源：' + escapeHtml(x.c) + '</div>' : '') + '</div>';
+        });
+    }
+
+    h += '<div class="sd-note">📌 ' + escapeHtml(sdCalData.note) +
+        ' <a href="' + escapeHtml(sdCalData.source_url) + '" target="_blank" rel="noopener noreferrer">NASA 官方日历 ↗</a></div>';
+
+    panel.innerHTML = h;
 }
 
 // ==================== 图片灯箱事件绑定 ====================

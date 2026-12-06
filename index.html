@@ -4384,6 +4384,139 @@ hr, .divider {
         }
 
 
+        /* --- 2027 科学日历 --- */
+        .cal-wrap { padding: 4px 2px; }
+        .cal-loading {
+            text-align: center; padding: 40px; color: #667788; font-size: 0.85rem;
+        }
+        .cal-month-strip {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+            scrollbar-width: thin;
+        }
+        .cal-month-strip::-webkit-scrollbar { height: 4px; }
+        .cal-month-strip::-webkit-scrollbar-thumb { background: rgba(91,143,255,0.3); border-radius: 2px; }
+        .cal-chip {
+            flex: 0 0 auto; padding: 5px 12px; border-radius: 14px; cursor: pointer;
+            font-size: 0.74rem; font-family: inherit; white-space: nowrap;
+            background: rgba(91, 143, 255, 0.06);
+            border: 1px solid rgba(91, 143, 255, 0.16);
+            color: #8899aa; transition: all 0.18s ease;
+        }
+        .cal-chip:hover { background: rgba(91, 143, 255, 0.14); color: #ccdde8; }
+        .cal-chip.active {
+            background: rgba(91, 143, 255, 0.2); border-color: rgba(91, 143, 255, 0.5);
+            color: #dce8ff; font-weight: 700; box-shadow: 0 0 12px rgba(91, 143, 255, 0.2);
+        }
+        .cal-hero {
+            position: relative; width: 100%; aspect-ratio: 1200 / 943;
+            border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+            border: 1px solid rgba(91, 143, 255, 0.18);
+            background: #050810;
+        }
+        .cal-hero img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .cal-hero-cap {
+            position: absolute; left: 0; right: 0; bottom: 0;
+            padding: 34px 16px 12px;
+            background: linear-gradient(to top, rgba(3, 6, 14, 0.94), rgba(3, 6, 14, 0.55) 55%, transparent);
+        }
+        .cal-hero-month {
+            font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+            color: #7fb0ff; margin-bottom: 3px;
+        }
+        .cal-hero-title {
+            font-size: 1.02rem; font-weight: 800; color: #fff; line-height: 1.35;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+        }
+        .cal-hero-en {
+            font-size: 0.68rem; color: #8899aa; margin-top: 3px; font-style: italic;
+        }
+        .cal-story {
+            font-size: 0.79rem; line-height: 1.85; color: #b8c8d8;
+            background: rgba(91, 143, 255, 0.04);
+            border: 1px solid rgba(91, 143, 255, 0.1);
+            border-radius: 10px; padding: 12px 14px; margin-bottom: 8px;
+        }
+        .cal-credit {
+            font-size: 0.64rem; line-height: 1.6; color: #556677; margin-bottom: 12px;
+            padding-left: 2px;
+        }
+        .cal-credit a { color: #5b8fff; text-decoration: none; }
+        .cal-credit a:hover { text-decoration: underline; }
+        .cal-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr);
+            gap: 4px; margin-bottom: 12px;
+        }
+        .cal-dow {
+            text-align: center; font-size: 0.64rem; color: #556677;
+            padding: 4px 0 6px; font-weight: 600;
+        }
+        .cal-cell {
+            min-height: 58px; padding: 4px 3px 5px; border-radius: 7px;
+            background: rgba(91, 143, 255, 0.035);
+            border: 1px solid rgba(91, 143, 255, 0.07);
+            display: flex; flex-direction: column; align-items: center; gap: 1px;
+            font-variant-numeric: tabular-nums;
+        }
+        .cal-cell.blank { background: transparent; border-color: transparent; }
+        .cal-cell.has-phase { background: rgba(91, 143, 255, 0.09); border-color: rgba(91, 143, 255, 0.2); }
+        .cal-cell.has-event { background: rgba(255, 170, 0, 0.055); border-color: rgba(255, 170, 0, 0.2); }
+        .cal-cell.today {
+            background: rgba(64, 255, 136, 0.1); border-color: rgba(64, 255, 136, 0.45);
+            box-shadow: 0 0 10px rgba(64, 255, 136, 0.18);
+        }
+        .cal-day { font-size: 0.78rem; color: #ccdde8; line-height: 1.2; }
+        .cal-cell.today .cal-day { color: #40ff88; font-weight: 800; }
+        .cal-phase { font-size: 0.72rem; line-height: 1; }
+        .cal-tag {
+            font-size: 0.55rem; line-height: 1.25; color: #ffaa00;
+            text-align: center; max-width: 100%; word-break: break-all;
+        }
+        .cal-legend {
+            display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+            font-size: 0.64rem; color: #667788; margin-bottom: 12px;
+        }
+        .cal-legend i { font-style: normal; margin-right: 4px; }
+        .cal-section-title {
+            font-size: 0.72rem; font-weight: 700; color: #8899aa;
+            margin: 0 0 8px; letter-spacing: 0.05em;
+        }
+        .cal-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+        .cal-row {
+            display: flex; align-items: baseline; gap: 10px;
+            font-size: 0.76rem; color: #b8c8d8;
+            background: rgba(91, 143, 255, 0.04);
+            border-radius: 8px; padding: 7px 11px;
+        }
+        .cal-row .r-date {
+            color: #7fb0ff; font-weight: 700; flex: 0 0 auto;
+            font-variant-numeric: tabular-nums;
+        }
+        .cal-row .r-time { color: #556677; font-size: 0.66rem; margin-left: auto; }
+        .cal-extra {
+            background: rgba(181, 88, 255, 0.05);
+            border: 1px solid rgba(181, 88, 255, 0.16);
+            border-radius: 10px; padding: 11px 13px; margin-bottom: 8px;
+        }
+        .cal-extra h4 {
+            font-size: 0.82rem; color: #dcc8ff; margin: 0 0 5px; font-weight: 700;
+        }
+        .cal-extra p { font-size: 0.75rem; line-height: 1.75; color: #9aa8b8; margin: 0; }
+        .cal-extra .x-credit { font-size: 0.6rem; color: #556677; margin-top: 5px; }
+
+        @media (max-width: 480px) {
+            .cal-cell { min-height: 46px; padding: 3px 1px 4px; }
+            .cal-day { font-size: 0.7rem; }
+            .cal-tag { display: none; }
+            .cal-cell.has-event::after {
+                content: ''; width: 5px; height: 5px; border-radius: 50%;
+                background: #ffaa00; margin-top: auto;
+            }
+            .cal-hero-title { font-size: 0.88rem; }
+            .cal-story { font-size: 0.75rem; }
+        }
+
         /* --- Meteor shower panel --- */
         .meteor-panel { padding: 4px; }
         .meteor-header-info {
@@ -5135,6 +5268,7 @@ if (typeof supabase === 'undefined') {
                 <button class="sd-tab" onclick="switchSDTab('fleet', this)">🛰️ 卫星编队</button>
                 <button class="sd-tab" onclick="switchSDTab('orbital', this)">🛰️ 在轨物体</button>
                 <button class="sd-tab" onclick="switchSDTab('sentry', this)">💥 撞击风险</button>
+                <button class="sd-tab" onclick="switchSDTab('calendar', this)">📅 2027 日历</button>
             </div>
             <div class="space-data-body space-data-body-inline">
                 <div class="sd-panel active" id="sdPanel-iss">
@@ -5218,6 +5352,12 @@ if (typeof supabase === 'undefined') {
                 <div class="sd-panel" id="sdPanel-sentry">
                     <div class="sd-trust" id="sdTrust-sentry"></div>
                     <div class="sentry-panel" id="sentryPanel">点击加载撞击风险榜...</div>
+                </div>
+                <div class="sd-panel" id="sdPanel-calendar">
+                    <div class="sd-trust" id="sdTrust-calendar"></div>
+                    <div class="cal-wrap" id="calendarPanel">
+                        <div class="cal-loading">📅 正在载入 NASA 2027 科学日历...</div>
+                    </div>
                 </div>
             </div>
             <div class="sd-source-bar" id="sdSourceBar">📡 数据来源：wheretheiss.at 实时卫星定位 API</div>
@@ -5545,7 +5685,7 @@ if (typeof supabase === 'undefined') {
 <script src="js/admin.js?v=20261108b"></script>
 <script src="js/ai.js?v=20261108b"></script>
 <script src="js/apod.js?v=20261108b"></script>
-<script src="js/spacedata.js?v=20261108d"></script>
+<script src="js/spacedata.js?v=20261206a"></script>
 <script>
 // 全局错误处理：即使 Supabase 失败也要隐藏加载动画
 window.addEventListener('error', function(e) {
