@@ -1829,6 +1829,8 @@ function updateFleetPositions() {
 // ==================== 📅 2027 NASA 科学日历 ====================
 var sdCalData = null;
 var sdCalMonth = 1;
+// 数据版本号：更新 2027.json 时同步递增，避免浏览器沿用旧缓存
+var SD_CAL_VER = '20261206c';
 var SD_CAL_DOW = ['一', '二', '三', '四', '五', '六', '日'];
 var SD_PHASE_NAME = { new: '朔', first: '上弦', full: '望', last: '下弦' };
 
@@ -1843,7 +1845,7 @@ async function loadCalendarPanel() {
     if (sdCalData) { renderCalendarPanel(); return; }
     panel.innerHTML = '<div class="cal-loading">📅 正在载入 NASA 2027 科学日历...</div>';
     try {
-        var resp = await fetch('data/calendar/2027.json');
+        var resp = await fetch('data/calendar/2027.json?v=' + SD_CAL_VER);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         sdCalData = await resp.json();
         if (sdCurrentTab !== 'calendar') return;
