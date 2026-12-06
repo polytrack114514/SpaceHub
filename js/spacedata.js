@@ -1902,7 +1902,7 @@ function renderCalendarPanel() {
     var days = new Date(2027, mo.m, 0).getDate();
     var phaseMap = {}, eventMap = {};
     mo.phases.forEach(function (p) { phaseMap[p.d] = p; });
-    mo.events.forEach(function (e) { (eventMap[e.d] = eventMap[e.d] || []).push(e.t); });
+    mo.events.forEach(function (e) { (eventMap[e.d] = eventMap[e.d] || []).push(e); });
 
     var now = new Date();
     var isThisMonth = now.getFullYear() === 2027 && now.getMonth() + 1 === mo.m;
@@ -1923,8 +1923,9 @@ function renderCalendarPanel() {
                 sdMoonDot(phaseMap[d].type) + '</div>';
         }
         if (eventMap[d]) {
-            h += '<div class="cal-tag" title="' + escapeHtml(eventMap[d].join('、')) + '">' +
-                escapeHtml(eventMap[d][0].slice(0, 7)) + '</div>';
+            var names = eventMap[d].map(function (e) { return e.t; }).join('、');
+            h += '<div class="cal-tag" title="' + escapeHtml(names) + '">' +
+                escapeHtml(eventMap[d][0].s || eventMap[d][0].t) + '</div>';
         }
         h += '</div>';
     }
