@@ -4468,7 +4468,23 @@ hr, .divider {
         }
         .cal-day { font-size: 0.78rem; color: #ccdde8; line-height: 1.2; }
         .cal-cell.today .cal-day { color: #40ff88; font-weight: 800; }
-        .cal-phase { font-size: 0.72rem; line-height: 1; }
+        .cal-phase { line-height: 1; display: flex; justify-content: center; }
+        /* 月相用 CSS 绘制：不依赖系统 emoji 字体，相位方向也准确 */
+        .cal-moon {
+            width: 9px; height: 9px; border-radius: 50%;
+            display: inline-block; vertical-align: middle;
+            box-shadow: 0 0 4px rgba(220, 235, 255, 0.3);
+        }
+        .cal-moon.new { background: #141d2e; border: 1px solid #4a5a72; }
+        .cal-moon.full { background: #e8f0ff; border: 1px solid #e8f0ff; }
+        .cal-moon.first {
+            background: linear-gradient(to right, #141d2e 50%, #e8f0ff 50%);
+            border: 1px solid #4a5a72;
+        }
+        .cal-moon.last {
+            background: linear-gradient(to right, #e8f0ff 50%, #141d2e 50%);
+            border: 1px solid #4a5a72;
+        }
         .cal-tag {
             font-size: 0.55rem; line-height: 1.25; color: #ffaa00;
             text-align: center; max-width: 100%; word-break: break-all;
@@ -5685,7 +5701,7 @@ if (typeof supabase === 'undefined') {
 <script src="js/admin.js?v=20261108b"></script>
 <script src="js/ai.js?v=20261108b"></script>
 <script src="js/apod.js?v=20261108b"></script>
-<script src="js/spacedata.js?v=20261206a"></script>
+<script src="js/spacedata.js?v=20261206b"></script>
 <script>
 // 全局错误处理：即使 Supabase 失败也要隐藏加载动画
 window.addEventListener('error', function(e) {

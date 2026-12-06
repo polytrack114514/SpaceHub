@@ -1829,8 +1829,13 @@ function updateFleetPositions() {
 // ==================== 📅 2027 NASA 科学日历 ====================
 var sdCalData = null;
 var sdCalMonth = 1;
-var SD_PHASE_ICON = { new: '🌑', first: '🌓', full: '🌕', last: '🌗' };
 var SD_CAL_DOW = ['一', '二', '三', '四', '五', '六', '日'];
+var SD_PHASE_NAME = { new: '朔', first: '上弦', full: '望', last: '下弦' };
+
+// 月相标记用 CSS 绘制，避免不同系统 emoji 字体差异
+function sdMoonDot(type) {
+    return '<span class="cal-moon ' + (type || 'new') + '"></span>';
+}
 
 async function loadCalendarPanel() {
     var panel = document.getElementById('calendarPanel');
@@ -1915,7 +1920,7 @@ function renderCalendarPanel() {
         h += '<div class="cal-day">' + d + '</div>';
         if (phaseMap[d]) {
             h += '<div class="cal-phase" title="' + escapeHtml(phaseMap[d].zh + ' ' + phaseMap[d].time) + '">' +
-                (SD_PHASE_ICON[phaseMap[d].type] || '') + '</div>';
+                sdMoonDot(phaseMap[d].type) + '</div>';
         }
         if (eventMap[d]) {
             h += '<div class="cal-tag" title="' + escapeHtml(eventMap[d].join('、')) + '">' +
@@ -1928,14 +1933,15 @@ function renderCalendarPanel() {
     h += '</div>';
 
     h += '<div class="cal-legend">' +
-        '<span><i>🌑</i>朔</span><span><i>🌓</i>上弦</span><span><i>🌕</i>望</span><span><i>🌗</i>下弦</span>' +
+        '<span>' + sdMoonDot('new') + ' 朔</span><span>' + sdMoonDot('first') + ' 上弦</span>' +
+        '<span>' + sdMoonDot('full') + ' 望</span><span>' + sdMoonDot('last') + ' 下弦</span>' +
         '<span><i style="color:#ffaa00;">■</i>节庆</span><span><i style="color:#40ff88;">■</i>今天</span></div>';
 
     // 本月月相
     h += '<div class="cal-section-title">🌙 本月月相（北京时间）</div><div class="cal-list">';
     mo.phases.forEach(function (p) {
         h += '<div class="cal-row"><span class="r-date">' + mo.m + ' 月 ' + p.d + ' 日</span>' +
-            '<span>' + (SD_PHASE_ICON[p.type] || '') + ' ' + escapeHtml(p.zh) + '</span>' +
+            '<span>' + sdMoonDot(p.type) + ' ' + escapeHtml(SD_PHASE_NAME[p.type] || p.zh) + '</span>' +
             '<span class="r-time">' + escapeHtml(p.time) + '</span></div>';
     });
     h += '</div>';
